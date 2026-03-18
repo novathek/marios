@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html class="light" lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Menu - Mario's</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;800;900&display=swap" rel="stylesheet"/>
+<script>
+  tailwind.config = {
+    darkMode:"class",
+    theme:{
+      extend:{
+        colors:{
+          primary:"#f15011",secondary:"#0c1585",
+          "background-light":"#f15011","background-dark":"#0c1585",
+          "text-light":"#ffffff","text-dark":"#ffffff",
+          "accent-light":"#ffffff","accent-dark":"#f15011"
+        },
+        fontFamily:{ display:["Montserrat","sans-serif"], body:["Montserrat","sans-serif"] }
+      }
+    }
+  };
+</script>
+<style>
+/* ==============================================
+   BASE
+============================================== */
+body { min-height: max(884px,100dvh); }
+
+body {
+  background: #f15011;
+}
+html.dark body { background: #0c1585; }
+
+/* ==============================================
+   CHECKERED BORDER — retro diner slide
+============================================== */
+.checkered-border {
+  background-image:
+    linear-gradient(45deg,#0c1585 25%,transparent 25%,transparent 75%,#0c1585 75%),
+    linear-gradient(45deg,#0c1585 25%,transparent 25%,transparent 75%,#0c1585 75%);
+  background-color:#fff;
+  background-size:20px 20px;
+  background-position:0 0,10px 10px;
+  height:20px; width:100%;
+  animation: checkSlide .4s linear infinite;
+}
+html.dark .checkered-border {
+  background-image:
+    linear-gradient(45deg,#f15011 25%,transparent 25%,transparent 75%,#f15011 75%),
+    linear-gradient(45deg,#f15011 25%,transparent 25%,transparent 75%,#f15011 75%);
+}
+@keyframes checkSlide { to { background-position:20px 0,30px 10px; } }
+
+/* ==============================================
+   LOGO — retro drop with exaggerated squash & stretch
+============================================== */
+@keyframes retroLogoIn {
+  0%   { transform: translateY(-120px) scaleY(1.4) scaleX(.7);  opacity:0; }
+  55%  { transform: translateY(0)      scaleY(.75) scaleX(1.25); opacity:1; }
+  70%  { transform: translateY(-18px)  scaleY(1.15) scaleX(.9); }
+  82%  { transform: translateY(0)      scaleY(.92) scaleX(1.06); }
+  91%  { transform: translateY(-6px)   scaleY(1.04) scaleX(.98); }
+  100% { transform: translateY(0)      scaleY(1) scaleX(1);      opacity:1; }
+}
+/* neon flicker after landing */
+@keyframes neonFlicker {
+  0%,19%,21%,23%,25%,54%,56%,100% {
+    filter: drop-shadow(0 0 6px rgba(255,255,255,.9)) drop-shadow(0 0 14px rgba(255,255,255,.5));
+  }
+  20%,22%,24%,55% {
+    filter: drop-shadow(0 0 0px rgba(255,255,255,0));
+  }
+}
+.logo-anim {
+  animation:
+    retroLogoIn .85s cubic-bezier(.22,1,.36,1) both,
+    neonFlicker 4s ease-in-out 1.2s infinite;
+}
+
+/* ==============================================
+   RETRO SCROLL REVEAL SYSTEM
+   Philosophy: like a coin-op arcade — things STAMP
+   in hard, bounce once, done. On exit they WIPE out.
+============================================== */
+
+/* --- state machine --- */
+/* .sr = base hidden state, .sr-in = visible, .sr-out-up / .sr-out-down = exiting */
+
+/* shared */
+.sr { will-change: transform, opacity; }
+
+/* ---- STAMP (sections titles): scale from fat to normal, like a rubber stamp) ---- */
+.sr.stamp {
+  opacity:0;
+  transform: scaleX(2.2) scaleY(.4);
+  transition: opacity .01s, transform .01s;
+}
+.sr.stamp.sr-in {
+  animation: stampIn .5s cubic-bezier(.22,1,.36,1) forwards;
+}
+.sr.stamp.sr-out-up   { opacity:0; transform: translateY(-24px) scaleX(.6); transition: opacity .3s ease, transform .3s ease; }
+.sr.stamp.sr-out-down { opacity:0; transform: scaleX(2.2) scaleY(.4); transition: opacity .25s ease, transform .25s ease; }
+
+@keyframes stampIn {
+  0%   { opacity:0; transform: scaleX(2.2) scaleY(.4); }
+  45%  { opacity:1; transform: scaleX(.88) scaleY(1.18); }
+  65%  { transform: scaleX(1.08) scaleY(.93); }
+  80%  { transform: scaleX(.97) scaleY(1.03); }
+  100% { opacity:1; transform: scaleX(1) scaleY(1); }
+}
+
+/* ---- SLOT (items): fly in from bottom like a jukebox slot) ---- */
+.sr.slot {
+  opacity:0;
+  transform: translateY(48px) rotate(-1.5deg);
+  transition: opacity .01s, transform .01s;
+}
+.sr.slot.sr-in {
+  animation: slotIn .45s cubic-bezier(.22,1,.36,1) forwards;
+}
+.sr.slot.sr-out-up   { opacity:0; transform: translateY(-36px) rotate(1deg); transition: opacity .3s ease, transform .3s ease; }
+.sr.slot.sr-out-down { opacity:0; transform: translateY(48px) rotate(-1.5deg); transition: opacity .25s ease, transform .25s ease; }
+
+@keyframes slotIn {
+  0%   { opacity:0; transform: translateY(48px) rotate(-1.5deg); }
+  55%  { opacity:1; transform: translateY(-8px) rotate(.5deg); }
+  75%  { transform: translateY(4px) rotate(-.3deg); }
+  90%  { transform: translateY(-2px) rotate(.1deg); }
+  100% { opacity:1; transform: translateY(0) rotate(0); }
+}
+
+/* ---- COIN (prices): flip in like a spinning coin) ---- */
+.sr.coin {
+  opacity:0;
+  transform: rotateY(90deg) scale(.6);
+  transition: opacity .01s, transform .01s;
+}
+.sr.coin.sr-in {
+  animation: coinIn .5s cubic-bezier(.34,1.56,.64,1) forwards;
+}
+.sr.coin.sr-out-up   { opacity:0; transform: rotateY(-90deg) scale(.5); transition: opacity .28s ease, transform .28s ease; }
+.sr.coin.sr-out-down { opacity:0; transform: rotateY(90deg) scale(.6); transition: opacity .22s ease, transform .22s ease; }
+
+@keyframes coinIn {
+  0%   { opacity:0; transform: rotateY(90deg) scale(.6); }
+  50%  { opacity:1; transform: rotateY(-12deg) scale(1.12); }
+  70%  { transform: rotateY(6deg) scale(.96); }
+  85%  { transform: rotateY(-3deg) scale(1.02); }
+  100% { opacity:1; transform: rotateY(0) scale(1); }
+}
+
+/* ==============================================
+   PRICE TAG TOUCH — retro wobble
+============================================== */
+@keyframes retroWobble {
+  0%   { transform: rotate(0)    scale(1); }
+  20%  { transform: rotate(-8deg) scale(1.15); }
+  40%  { transform: rotate(6deg)  scale(.95); }
+  60%  { transform: rotate(-4deg) scale(1.07); }
+  80%  { transform: rotate(2deg)  scale(.98); }
+  100% { transform: rotate(0)    scale(1); }
+}
+
+/* ==============================================
+   MENU ROW TOUCH
+============================================== */
+.menu-row {
+  border-radius:.5rem; padding:0 4px;
+  transition: transform .15s ease, background .15s ease;
+}
+.menu-row:active {
+  transform: scale(.96) rotate(-.4deg);
+  background: rgba(255,255,255,.1);
+}
+
+/* ==============================================
+   CTA BUTTON — retro bounce entrance + pulse
+============================================== */
+@keyframes btnBounce {
+  0%   { opacity:0; transform: translateY(60px) scaleY(1.3) scaleX(.8); }
+  50%  { opacity:1; transform: translateY(-12px) scaleY(.85) scaleX(1.1); }
+  68%  { transform: translateY(6px) scaleY(1.05) scaleX(.97); }
+  82%  { transform: translateY(-4px) scaleY(.98) scaleX(1.01); }
+  100% { opacity:1; transform: translateY(0) scaleY(1) scaleX(1); }
+}
+@keyframes btnPulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(255,255,255,.4), 0 4px 20px rgba(0,0,0,.25); }
+  60%     { box-shadow: 0 0 0 10px rgba(255,255,255,0), 0 4px 20px rgba(0,0,0,.25); }
+}
+.cta-btn {
+  position:relative; overflow:hidden;
+  animation:
+    btnBounce .75s cubic-bezier(.22,1,.36,1) .3s both,
+    btnPulse 2s ease-out 1.2s infinite;
+}
+.cta-btn:active { transform:scale(.92) !important; transition:transform .08s; }
+
+@keyframes cartShake {
+  15%  { transform: rotate(-20deg) scale(1.2); }
+  30%  { transform: rotate(16deg)  scale(1.1); }
+  45%  { transform: rotate(-10deg); }
+  60%  { transform: rotate(7deg); }
+  75%  { transform: rotate(-3deg); }
+  100% { transform: rotate(0); }
+}
+.cta-btn:active .cart-icon { animation: cartShake .5s ease; }
+
+@keyframes ripple { to { transform:scale(3); opacity:0; } }
+
+/* ==============================================
+   SECTION SEPARATOR — neon scan line effect
+============================================== */
+@keyframes scanLine {
+  0%   { transform: scaleX(0) translateX(-100%); opacity:0; }
+  30%  { opacity:1; }
+  100% { transform: scaleX(1) translateX(0);    opacity:1; }
+}
+</style>
+</head>
+
+<body class="text-text-light dark:text-text-dark font-body antialiased min-h-screen flex flex-col items-center">
+<div class="w-full max-w-md flex flex-col min-h-screen relative pb-24">
+
+  <header class="w-full pt-12 pb-8 flex justify-center items-center">
+    <img alt="Mario's Logo" class="h-24 object-contain logo-anim" src="mariosblanco.png"/>
+  </header>
+
+  <main class="w-full px-6 flex-grow flex flex-col space-y-10">
+
+    <!-- HAMBURGUESAS -->
+    <section class="flex flex-col space-y-6">
+      <h2 class="sr stamp text-3xl font-black text-center tracking-wider text-accent-light dark:text-accent-dark drop-shadow-md">HAMBURGUESAS</h2>
+      <div class="space-y-4">
+
+        <div class="menu-row sr slot flex justify-between items-start border-b-2 border-accent-light/30 dark:border-accent-dark/30 pb-3">
+          <div class="flex flex-col pr-4">
+            <h3 class="text-xl font-bold uppercase">Clásica</h3>
+            <p class="text-sm opacity-90 font-medium mt-1">Medallón de carne, lechuga, tomate, queso y salsa especial.</p>
+          </div>
+          <div class="sr coin price-tag text-xl font-black text-secondary dark:text-text-dark whitespace-nowrap bg-accent-light dark:bg-accent-dark/20 px-3 py-1 rounded shadow-sm">$4.500</div>
+        </div>
+
+        <div class="menu-row sr slot flex justify-between items-start border-b-2 border-accent-light/30 dark:border-accent-dark/30 pb-3">
+          <div class="flex flex-col pr-4">
+            <h3 class="text-xl font-bold uppercase">Doble Queso</h3>
+            <p class="text-sm opacity-90 font-medium mt-1">Doble medallón, cuádruple cheddar, cebolla crispy.</p>
+          </div>
+          <div class="sr coin price-tag text-xl font-black text-secondary dark:text-text-dark whitespace-nowrap bg-accent-light dark:bg-accent-dark/20 px-3 py-1 rounded shadow-sm">$5.800</div>
+        </div>
+
+        <div class="menu-row sr slot flex justify-between items-start border-b-2 border-accent-light/30 dark:border-accent-dark/30 pb-3">
+          <div class="flex flex-col pr-4">
+            <h3 class="text-xl font-bold uppercase">Mario's Special</h3>
+            <p class="text-sm opacity-90 font-medium mt-1">Triple carne, bacon, huevo frito, salsa barbacoa.</p>
+          </div>
+          <div class="sr coin price-tag text-xl font-black text-secondary dark:text-text-dark whitespace-nowrap bg-accent-light dark:bg-accent-dark/20 px-3 py-1 rounded shadow-sm">$7.200</div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- PARA ACOMPAÑAR -->
+    <section class="flex flex-col space-y-6">
+      <h2 class="sr stamp text-3xl font-black text-center tracking-wider text-accent-light dark:text-accent-dark drop-shadow-md">PARA ACOMPAÑAR</h2>
+      <div class="space-y-4">
+
+        <div class="menu-row sr slot flex justify-between items-start border-b-2 border-accent-light/30 dark:border-accent-dark/30 pb-3">
+          <div class="flex flex-col pr-4">
+            <h3 class="text-xl font-bold uppercase">Papas Fritas</h3>
+            <p class="text-sm opacity-90 font-medium mt-1">Porción clásica, doradas y crujientes.</p>
+          </div>
+          <div class="sr coin price-tag text-xl font-black text-secondary dark:text-text-dark whitespace-nowrap bg-accent-light dark:bg-accent-dark/20 px-3 py-1 rounded shadow-sm">$2.000</div>
+        </div>
+
+        <div class="menu-row sr slot flex justify-between items-start border-b-2 border-accent-light/30 dark:border-accent-dark/30 pb-3">
+          <div class="flex flex-col pr-4">
+            <h3 class="text-xl font-bold uppercase">Aros de Cebolla</h3>
+            <p class="text-sm opacity-90 font-medium mt-1">Acompañados con salsa alioli.</p>
+          </div>
+          <div class="sr coin price-tag text-xl font-black text-secondary dark:text-text-dark whitespace-nowrap bg-accent-light dark:bg-accent-dark/20 px-3 py-1 rounded shadow-sm">$2.500</div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- BEBIDAS -->
+    <section class="flex flex-col space-y-6">
+      <h2 class="sr stamp text-3xl font-black text-center tracking-wider text-accent-light dark:text-accent-dark drop-shadow-md">BEBIDAS</h2>
+      <div class="space-y-4">
+
+        <div class="menu-row sr slot flex justify-between items-start border-b-2 border-accent-light/30 dark:border-accent-dark/30 pb-3">
+          <div class="flex flex-col pr-4">
+            <h3 class="text-xl font-bold uppercase">Gaseosa 500ml</h3>
+            <p class="text-sm opacity-90 font-medium mt-1">Línea Coca-Cola.</p>
+          </div>
+          <div class="sr coin price-tag text-xl font-black text-secondary dark:text-text-dark whitespace-nowrap bg-accent-light dark:bg-accent-dark/20 px-3 py-1 rounded shadow-sm">$1.500</div>
+        </div>
+
+        <div class="menu-row sr slot flex justify-between items-start border-b-2 border-accent-light/30 dark:border-accent-dark/30 pb-3">
+          <div class="flex flex-col pr-4">
+            <h3 class="text-xl font-bold uppercase">Cerveza Artesanal</h3>
+            <p class="text-sm opacity-90 font-medium mt-1">Pinta IPA o Rubia.</p>
+          </div>
+          <div class="sr coin price-tag text-xl font-black text-secondary dark:text-text-dark whitespace-nowrap bg-accent-light dark:bg-accent-dark/20 px-3 py-1 rounded shadow-sm">$2.200</div>
+        </div>
+
+      </div>
+    </section>
+
+    <div class="py-6"></div>
+  </main>
+
+  <!-- CTA -->
+  <div class="fixed bottom-0 w-full max-w-md flex flex-col z-50">
+    <div class="px-6 pb-6 pt-4 bg-gradient-to-t from-background-light via-background-light to-transparent dark:from-background-dark dark:via-background-dark flex justify-center">
+      <button class="cta-btn w-full max-w-sm bg-accent-light dark:bg-accent-dark text-secondary dark:text-text-dark font-black text-xl py-4 px-8 rounded-full shadow-xl flex items-center justify-center space-x-2">
+        <svg class="cart-icon h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>PEDIR AHORA</span>
+      </button>
+    </div>
+    <div class="checkered-border"></div>
+  </div>
+
+</div>
+
+<script>
+// ============================================================
+//  BIDIRECTIONAL SCROLL REVEAL — retro diner edition
+//  Stamps come in hard, slots fly up from below, coins flip.
+//  Every pass re-triggers. Up or down — always animates.
+// ============================================================
+
+const STAGGER_MS = 90;   // delay between siblings
+
+const items = Array.from(document.querySelectorAll('.sr'));
+
+// compute per-sibling stagger index
+items.forEach(el => {
+  const sibs = Array.from(el.parentElement.querySelectorAll(':scope > .sr'));
+  el._si = sibs.indexOf(el);
+  el._timer = null;
+  el._state = null; // 'in' | 'out-up' | 'out-down'
+});
+
+let lastY = window.scrollY;
+let raf = false;
+
+function zone(el) {
+  const r = el.getBoundingClientRect();
+  const vh = window.innerHeight;
+  if (r.bottom < vh * 0.05) return 'above';
+  if (r.top    > vh * 0.95) return 'below';
+  return 'inside';
+}
+
+function setClass(el, cls) {
+  el.classList.remove('sr-in','sr-out-up','sr-out-down');
+  if (cls) el.classList.add(cls);
+}
+
+function run() {
+  items.forEach(el => {
+    const z = zone(el);
+    const want = z === 'inside' ? 'in' : z === 'above' ? 'out-up' : 'out-down';
+    if (el._state === want) return;
+    el._state = want;
+    clearTimeout(el._timer);
+    const delay = want === 'in' ? el._si * STAGGER_MS : 0;
+    el._timer = setTimeout(() => {
+      // for 'in': remove classes first so animation restarts
+      if (want === 'in') {
+        setClass(el, null);        // clear → back to base hidden CSS
+        el.offsetHeight;           // force reflow so animation fires fresh
+        setClass(el, 'sr-in');
+      } else {
+        setClass(el, want === 'out-up' ? 'sr-out-up' : 'sr-out-down');
+      }
+    }, delay);
+  });
+  raf = false;
+}
+
+// initial paint
+run();
+
+window.addEventListener('scroll', () => {
+  lastY = window.scrollY;
+  if (!raf) { raf = true; requestAnimationFrame(run); }
+}, { passive: true });
+
+// ============================================================
+//  PRICE TAG TOUCH — retro wobble
+// ============================================================
+document.querySelectorAll('.menu-row').forEach(row => {
+  row.addEventListener('touchstart', () => {
+    const p = row.querySelector('.price-tag');
+    if (!p) return;
+    p.style.animation = 'none';
+    p.offsetHeight;
+    p.style.animation = 'retroWobble .5s ease';
+  }, { passive: true });
+});
+
+// ============================================================
+//  CTA RIPPLE
+// ============================================================
+const btn = document.querySelector('.cta-btn');
+btn.addEventListener('touchstart', e => {
+  const rect = btn.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height) * 1.2;
+  const r = document.createElement('span');
+  r.style.cssText = `
+    position:absolute;border-radius:50%;pointer-events:none;
+    background:rgba(255,255,255,.3);
+    width:${size}px;height:${size}px;
+    left:${e.touches[0].clientX - rect.left - size/2}px;
+    top:${e.touches[0].clientY - rect.top  - size/2}px;
+    transform:scale(0);animation:ripple .6s ease-out forwards;
+  `;
+  btn.appendChild(r);
+  setTimeout(() => r.remove(), 700);
+}, { passive: true });
+</script>
+</body>
+</html>
